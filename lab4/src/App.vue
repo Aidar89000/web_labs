@@ -78,3 +78,40 @@ async function deletePost(post) {
     />
   </ul>
 </template>
+
+<style scoped>
+h1 {
+  color: #2c5fd6;
+  font-size: 24px;
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#status {
+  color: #666;
+  font-size: 14px;
+}
+
+#list {
+  list-style: none;
+  padding: 0;
+}
+
+@media (max-width: 500px) {
+  form {
+    flex-direction: column;
+  }
+}
+</style>
