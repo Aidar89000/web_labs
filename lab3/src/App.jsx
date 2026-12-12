@@ -1,68 +1,64 @@
 import { useEffect, useState } from "react";
-import { request } from "./api";
-import PostItem from "./PostItem";
+import axios from "axios";
 
-/* JSONPlaceholder на каждый POST отвечает id = 101,
-   поэтому для списка заводим свой уникальный ключ */
-let nextKey = 0;
-const withKey = (post) => ({ ...post, key: nextKey++ });
+const API = "https://jsonplaceholder.typicode.com";
 
 function App() {
-  const [posts, setPosts] = useState([]);
-  const [status, setStatus] = useState("Загрузка...");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [posts, setPosts] = useState([]); // список постов
+  const [status, setStatus] = useState("Загрузка..."); // строка состояния
+  const [title, setTitle] = useState(""); // поле «Заголовок»
+  const [body, setBody] = useState(""); // поле «Текст»
 
-  /* ---------- GET: загрузить посты при открытии страницы ---------- */
+  // GET: загружаем посты один раз, когда страница открылась
   useEffect(() => {
-    let cancelled = false;
+    async function loadPosts() {
+      try {
+        const response = await axios.get(API + "/posts?_limit=10");
+        setPosts(response.data);
+        setStatus("Загружено постов: " + response.data.length);
+      } catch (error) {
+        setStatus("Ошибка: " + error.message);
+      }
+    }
 
-    request("GET", "/posts?_limit=10")
-      .then((loaded) => {
-        if (cancelled) return;
-        setPosts(loaded.map(withKey));
-        setStatus(`Загружено постов: ${loaded.length}`);
-      })
-      .catch((error) => {
-        if (!cancelled) setStatus(error.message);
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    loadPosts();
   }, []);
 
-  /* ---------- POST: добавить пост из формы ---------- */
-  const addPost = async (event) => {
+  // POST: добавляем пост из формы
+  async function addPost(event) {
     event.preventDefault(); // не перезагружаем страницу
     setStatus("Отправка...");
 
     try {
-      const created = await request("POST", "/posts", { title, body, userId: 1 });
-      setPosts((current) => [...current, withKey(created)]);
+      const response = await axios.post(API + "/posts", { title, body, userId: 1 });
+
+      // сервер на любой POST отвечает id = 101, поэтому ставим свой id
+      const newPost = { ...response.data, id: Date.now() };
+
+      setPosts([...posts, newPost]);
       setTitle("");
       setBody("");
-      setStatus(`Пост добавлен, id = ${created.id}`);
+      setStatus("Пост добавлен");
     } catch (error) {
-      setStatus(error.message);
+      setStatus("Ошибка: " + error.message);
     }
-  };
+  }
 
-  /* ---------- DELETE: удалить пост ---------- */
-  const deletePost = async (post) => {
+  // DELETE: удаляем пост
+  async function deletePost(id) {
     setStatus("Удаление...");
 
     try {
-      await request("DELETE", `/posts/${post.id}`);
-      setPosts((current) => current.filter((p) => p.key !== post.key));
-      setStatus(`Пост ${post.id} удалён`);
+      await axios.delete(API + "/posts/" + id);
+      setPosts(posts.filter((post) => post.id !== id));
+      setStatus("Пост удалён");
     } catch (error) {
-      setStatus(error.message);
+      setStatus("Ошибка: " + error.message);
     }
-  };
+  }
 
   return (
-    <>
+    <div>
       <h1>Посты с JSONPlaceholder</h1>
 
       <form onSubmit={addPost}>
@@ -70,14 +66,14 @@ function App() {
           type="text"
           placeholder="Заголовок"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(event) => setTitle(event.target.value)}
           required
         />
         <input
           type="text"
           placeholder="Текст"
           value={body}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={(event) => setBody(event.target.value)}
           required
         />
         <button type="submit">Добавить</button>
@@ -87,10 +83,14 @@ function App() {
 
       <ul id="list">
         {posts.map((post) => (
-          <PostItem key={post.key} post={post} onDelete={deletePost} />
+          <li key={post.id}>
+            <h3>{post.title}</h3>
+            <p>{post.body}</p>
+            <button onClick={() => deletePost(post.id)}>Удалить</button>
+          </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
