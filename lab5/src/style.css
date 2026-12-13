@@ -1,0 +1,113 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  color: #222;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+a {
+  color: #244fb6;
+}
+
+a[aria-current="page"] {
+  font-weight: bold;
+}
+
+button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #2c5fd6;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1f47a8;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Стили React-приложения. У Vue стили уже находятся в компонентах. */
+#microfrontend h1 {
+  color: #2c5fd6;
+  font-size: 24px;
+}
+
+#microfrontend form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+#microfrontend input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#microfrontend #status {
+  color: #555;
+  font-size: 14px;
+}
+
+#microfrontend #list {
+  list-style: none;
+  padding: 0;
+}
+
+#microfrontend li {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+#microfrontend h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+#microfrontend li p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #555;
+}
+
+#microfrontend li button {
+  background: #c7403c;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+#microfrontend li button:hover {
+  background: #a3302d;
+}
+
+@media (max-width: 500px) {
+  #microfrontend form {
+    flex-direction: column;
+  }
+}
